@@ -1,0 +1,12 @@
+# Static site — no build step. Netlify serves this folder as-is.
+# Caching is left to Netlify's default (browsers re-check every file on each
+# visit), so a new upload shows up straight away on phones too.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
