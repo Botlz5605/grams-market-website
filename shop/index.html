@@ -220,14 +220,24 @@
   var WHATSAPP = '6287798792875';
   var PAGE = 48;
   var CATS = ['All', 'Food', 'Drinks', 'Supplements', 'Body Care', 'Equipment', 'Pets'];
-  var products = (window.GRAMS_PRODUCTS || []).filter(function (p) { return p && p.name && p.price > 0; });
+  var products = [];
   var byId = {};
-  products.forEach(function (p) { byId[p.id] = p; p._s = (p.name + ' ' + p.cat + ' ' + p.id).toLowerCase(); });
 
   var state = { cat: 'All', q: '', shown: PAGE };
   var basket = {};
   try { basket = JSON.parse(localStorage.getItem('gramsBasket') || '{}') || {}; } catch (e) { basket = {}; }
-  Object.keys(basket).forEach(function (id) { if (!byId[id] || !(basket[id] > 0)) delete basket[id]; });
+
+  // Use a product list: live from the POS (via /api/products), or the saved products.js as a fallback.
+  function load(list) {
+    products = (list || []).filter(function (p) { return p && p.id && p.name && p.price > 0; });
+    byId = {};
+    products.forEach(function (p) { byId[p.id] = p; p._s = (p.name + ' ' + p.cat + ' ' + p.id).toLowerCase(); });
+    Object.keys(basket).forEach(function (id) { if (!byId[id] || !(basket[id] > 0)) delete basket[id]; });
+    save();
+    renderTabs();
+    renderGrid();
+    renderBasket();
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var rupiah = function (n) { return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
@@ -362,9 +372,18 @@
     updateSend();
   });
 
-  renderTabs();
-  renderGrid();
-  renderBasket();
+  $('resultLine').textContent = 'Loading products…';
+  var done = false;
+  function fallback() { if (!done) { done = true; load(window.GRAMS_PRODUCTS); } }
+  var timeout = setTimeout(fallback, 5000);
+  fetch('/api/products', { headers: { accept: 'application/json' } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (done) return;
+      if (d && d.ok && d.products && d.products.length) { done = true; clearTimeout(timeout); load(d.products); }
+      else { clearTimeout(timeout); fallback(); }
+    })
+    .catch(function () { clearTimeout(timeout); fallback(); });
 })();
 </script>
 </body>
