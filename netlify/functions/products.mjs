@@ -9,7 +9,8 @@
 //
 // Only name, category, price and photo leave this function. Cost prices (HPP) and stock
 // levels from the POS are dropped here and never reach visitors.
-// Netlify's CDN keeps each answer for an hour, so the POS is asked at most about once an hour.
+// Netlify's CDN keeps each answer for a week, so prices refresh weekly. Any new deploy
+// (e.g. a photo upload, or Deploys → Trigger deploy in Netlify) clears it and refreshes prices at once.
 
 const DEFAULT_API = "https://pos.gramsmarket.id/api";
 const PAGE = 500; // the POS API's maximum page size
@@ -137,7 +138,7 @@ export default async (req) => {
     return json(
       { ok: true, source: "pos", branch: branchName, updated: new Date().toISOString(), count: products.length, products },
       200,
-      "public, durable, s-maxage=3600, stale-while-revalidate=86400"
+      "public, durable, s-maxage=604800, stale-while-revalidate=86400"
     );
   } catch (err) {
     console.error("products sync failed:", err && err.message);
