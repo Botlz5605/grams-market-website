@@ -110,8 +110,14 @@ export default async (req) => {
     const products = [];
     for (const r of rows) {
       const id = String(r.barcode || "").trim();
-      const name = String(r.nama || "").trim();
-      const price = Math.round(parseFloat(r.harga_jual));
+      let name = String(r.nama || "").trim();
+      let price = Math.round(parseFloat(r.harga_jual));
+      // Bulk and fresh items are priced per gram in the POS ("APPLE FUJI GR", Rp 80).
+      // Show them per 100 g so the price makes sense to a shopper.
+      if (/\bGR\b/i.test(name) && price > 0 && price < 5000) {
+        name = name.replace(/\s*\bGR\b\s*/i, " ").replace(/\s+/g, " ").trim() + " (per 100 g)";
+        price = price * 100;
+      }
       if (!id || !name || !(price > 0) || seen.has(id)) continue;
       seen.add(id);
       const k = known.get(id);
