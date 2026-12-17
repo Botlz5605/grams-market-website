@@ -52,6 +52,17 @@ async function knownProducts(origin) {
   }
 }
 
+// Category and subcategory per product, from the Google Sheet export in shop/categories.json.
+async function siteCategories(origin) {
+  try {
+    const res = await fetch(new URL("/shop/categories.json", origin), { signal: AbortSignal.timeout(8000) });
+    const d = await res.json();
+    return { order: d.order || {}, byId: d.byId || {}, byName: d.byName || {} };
+  } catch {
+    return { order: {}, byId: {}, byName: {} };
+  }
+}
+
 // Fallback for POS categories the saved list can't vote on.
 function guessCat(kategori, name) {
   const t = `${kategori || ""} ${name || ""}`.toLowerCase();
@@ -107,11 +118,15 @@ export default async (req) => {
       return guessCat(kategori, name);
     };
 
+    // Categories and subcategories chosen in the Google Sheet (shop/categories.json) win over everything else.
+    const sheet = await siteCategories(req.url);
+
     const seen = new Set();
     const products = [];
     for (const r of rows) {
       const id = String(r.barcode || "").trim();
       let name = String(r.nama || "").trim();
+      const picked = sheet.byId[id] || sheet.byName[name.toUpperCase()] || null;
       let price = Math.round(parseFloat(r.harga_jual));
       // Bulk and fresh items are priced per gram in the POS ("APPLE FUJI GR", Rp 80).
       // Show them per 100 g so the price makes sense to a shopper.
@@ -122,10 +137,14 @@ export default async (req) => {
       if (!id || !name || !(price > 0) || seen.has(id)) continue;
       seen.add(id);
       const k = known.get(id);
+      const cat = picked && SITE_CATS.includes(picked[0])
+        ? picked[0]
+        : k && SITE_CATS.includes(k.cat) ? k.cat : catFor(r.kategori, name);
       products.push({
         id,
         name,
-        cat: k && SITE_CATS.includes(k.cat) ? k.cat : catFor(r.kategori, name),
+        cat,
+        sub: picked && picked[0] === cat ? picked[1] || "" : "",
         price,
         photo: (k && k.photo) || `${id}.jpg`,
       });
@@ -136,7 +155,7 @@ export default async (req) => {
     if (products.length < 50) throw new Error(`POS returned only ${products.length} products`);
 
     return json(
-      { ok: true, source: "pos", branch: branchName, updated: new Date().toISOString(), count: products.length, products },
+      { ok: true, source: "pos", branch: branchName, updated: new Date().toISOString(), count: products.length, subcats: sheet.order, products },
       200,
       "public, durable, s-maxage=604800, stale-while-revalidate=86400"
     );

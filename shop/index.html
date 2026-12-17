@@ -75,6 +75,10 @@
   }
   .tab[aria-pressed="true"] { background: var(--brown); color: var(--cream); }
   .tab small { opacity: .7; margin-left: 4px; }
+  .subtabs { gap: 8px; margin-top: 10px; }
+  .subtabs[hidden] { display: none; }
+  .subtabs .tab { padding: 6px 14px; font-size: 14px; border-color: var(--brown-2); }
+  .subtabs .tab[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--brown); }
   .result-line { font-size: 14px; color: var(--brown-2); margin: 10px 0 0; }
 
   /* Product grid */
@@ -144,6 +148,10 @@
     .add, .qty { align-self: stretch; justify-content: space-between; }
     .add { text-align: center; }
     .price { font-size: 16px; }
+    /* Keep the sticky search bar short on phones: each chip row scrolls sideways */
+    .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -20px; margin-right: -20px; padding: 0 20px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto; }
   }
 </style>
 </head>
@@ -173,6 +181,7 @@
     <div class="wrap">
       <input class="search" id="q" type="search" placeholder="Search products, e.g. whey, almond butter, magnesium" aria-label="Search products" autocomplete="off">
       <div class="tabs" id="tabs" role="group" aria-label="Filter by category"></div>
+      <div class="tabs subtabs" id="subtabs" role="group" aria-label="Filter by subcategory" hidden></div>
       <p class="result-line" id="resultLine"></p>
     </div>
   </section>
@@ -223,18 +232,21 @@
   var products = [];
   var byId = {};
 
-  var state = { cat: 'All', q: '', shown: PAGE };
+  var state = { cat: 'All', sub: '', q: '', shown: PAGE };
+  var subOrder = {};
   var basket = {};
   try { basket = JSON.parse(localStorage.getItem('gramsBasket') || '{}') || {}; } catch (e) { basket = {}; }
 
   // Use a product list: live from the POS (via /api/products), or the saved products.js as a fallback.
-  function load(list) {
+  function load(list, subcats) {
+    subOrder = subcats || {};
     products = (list || []).filter(function (p) { return p && p.id && p.name && p.price > 0; });
     byId = {};
     products.forEach(function (p) { byId[p.id] = p; p._s = (p.name + ' ' + p.cat + ' ' + p.id).toLowerCase(); });
     Object.keys(basket).forEach(function (id) { if (!byId[id] || !(basket[id] > 0)) delete basket[id]; });
     save();
     renderTabs();
+    renderSubtabs();
     renderGrid();
     renderBasket();
   }
@@ -249,6 +261,7 @@
     var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
     return products.filter(function (p) {
       if (state.cat !== 'All' && p.cat !== state.cat) return false;
+      if (state.sub && p.sub !== state.sub) return false;
       for (var i = 0; i < words.length; i++) if (p._s.indexOf(words[i]) === -1) return false;
       return true;
     });
@@ -259,6 +272,20 @@
     products.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
     $('tabs').innerHTML = CATS.filter(function (c) { return c === 'All' || counts[c]; }).map(function (c) {
       return '<button type="button" class="tab" data-cat="' + esc(c) + '" aria-pressed="' + (c === state.cat) + '">' + esc(c) + '</button>';
+    }).join('');
+  }
+
+  // Subcategory chips for the chosen category, in the sheet's order; only ones with products.
+  function renderSubtabs() {
+    var el = $('subtabs');
+    var counts = {};
+    products.forEach(function (p) { if (p.cat === state.cat && p.sub) counts[p.sub] = (counts[p.sub] || 0) + 1; });
+    var subs = (subOrder[state.cat] || []).filter(function (s) { return counts[s]; });
+    if (state.cat === 'All' || !subs.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = [''].concat(subs).map(function (s) {
+      return '<button type="button" class="tab" data-sub="' + esc(s) + '" aria-pressed="' + (s === state.sub) + '">' +
+        esc(s || 'All ' + state.cat) + '</button>';
     }).join('');
   }
 
@@ -273,7 +300,7 @@
     return '<article class="card" data-id="' + esc(p.id) + '">' +
       '<div class="ph"><span class="ph-empty" aria-hidden="true">g.</span>' +
       '<img src="photos/' + encodeURIComponent(p.photo) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()"></div>' +
-      '<div class="body"><span class="cat">' + esc(p.cat) + '</span><h3>' + esc(p.name) + '</h3>' +
+      '<div class="body"><span class="cat">' + esc(p.sub || p.cat) + '</span><h3>' + esc(p.name) + '</h3>' +
       '<div class="row"><span class="price">' + rupiah(p.price) + '</span><span class="buy">' + buyControl(p) + '</span></div></div></article>';
   }
 
@@ -348,8 +375,14 @@
     else if (t.dataset.inc) change(t.dataset.inc, 1);
     else if (t.dataset.dec) change(t.dataset.dec, -1);
     else if (t.dataset.cat) {
-      state.cat = t.dataset.cat; state.shown = PAGE;
-      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+      state.cat = t.dataset.cat; state.sub = ''; state.shown = PAGE;
+      Array.prototype.forEach.call(document.querySelectorAll('#tabs .tab'), function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+      renderSubtabs();
+      renderGrid();
+    }
+    else if (t.dataset.sub !== undefined) {
+      state.sub = t.dataset.sub; state.shown = PAGE;
+      Array.prototype.forEach.call(document.querySelectorAll('#subtabs .tab'), function (b) { b.setAttribute('aria-pressed', String(b === t)); });
       renderGrid();
     }
   });
@@ -380,7 +413,7 @@
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (done) return;
-      if (d && d.ok && d.products && d.products.length) { done = true; clearTimeout(timeout); load(d.products); }
+      if (d && d.ok && d.products && d.products.length) { done = true; clearTimeout(timeout); load(d.products, d.subcats); }
       else { clearTimeout(timeout); fallback(); }
     })
     .catch(function () { clearTimeout(timeout); fallback(); });
