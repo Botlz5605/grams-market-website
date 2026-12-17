@@ -15,28 +15,37 @@ const CONFIG = {
   mapsLink: "https://maps.google.com/?cid=17549351448169380056", // opens Grams Market in Google Maps
 };
 
-// Categories shown as filter chips (order matters).
-const CATEGORIES = ["All", "Fresh", "Meat & Seafood", "Pantry", "Supplements", "Body Care"];
+// Categories shown as filter chips (order matters), and each one's subcategories.
+// These match the shop page (shop/categories.json, from the Grams category sheet).
+const CATEGORIES = ["All", "Food", "Drinks", "Supplements", "Body Care", "Equipment", "Pets"];
+const SUBCATEGORIES = {
+  "Food": ["Fruit & veg", "Meat, fish & dairy", "Nuts, seeds & spreads", "Snacks & chips", "Sweets & treats", "Pantry"],
+  "Drinks": ["Coffee & tea", "Milk & kefir", "Juice, kombucha & water", "Protein & energy drinks"],
+  "Supplements": ["Protein", "Creatine", "Pre-workout & aminos", "Hydration", "Vitamins & wellness", "Superfoods & herbs"],
+  "Body Care": ["Face care", "Body care", "Hair care", "Oils, candles & incense", "Home & cleaning", "Everyday care"],
+  "Equipment": ["Activewear", "Cups, bottles & shakers", "Home & self-care", "Accessories"],
+  "Pets": [],
+};
 
 // Products. `image` is a photo in the images/ folder; products without one
 // show `glyph`, the faint two-letter brand mark, instead.
 const PRODUCTS = [
-  { name: "Seasonal fruit & veg",      category: "Fresh",          glyph: "Fv", image: "images/produce.jpg",          desc: "Whatever is good this week. Ask what came in." },
-  { name: "Grams liquid egg white",    category: "Fresh",          glyph: "Ew", image: "images/liquid-egg-white.jpg", desc: "Our own. 100% egg white, 500 ml — about 16 eggs' worth. Nothing added." },
-  { name: "Free-range organic eggs",   category: "Fresh",          glyph: "Eg", image: "images/eggs.jpg",             desc: "Free-range and organic. The yolks give it away." },
-  { name: "Fermented foods",           category: "Fresh",          glyph: "Fm", image: "images/fermented.jpg",        desc: "Vegan kimchi and sauerkraut, red and white. Lacto-fermented, not vinegar pickles." },
-  { name: "Grass-fed meat & wild fish",category: "Meat & Seafood", glyph: "Bf", image: "images/meat-fish-freezer.jpg", desc: "Grass-fed cuts and wild-caught seafood, frozen. Ask what's in this week." },
-  { name: "Olive oil & cooking oils",  category: "Pantry",         glyph: "Oo", image: "images/olive-oil.jpg",        desc: "Cold-pressed extra virgin olive oil and the oils worth cooking with." },
-  { name: "Bulk nuts, seeds & grains", category: "Pantry",         glyph: "Ns", image: "images/bulk-nuts-seeds.jpg",  desc: "Scoop what you need. Almonds, walnuts, chia, flax, oats and more." },
-  { name: "Snacks & pantry",           category: "Pantry",         glyph: "Sn", image: "images/snacks.jpg",           desc: "Crackers, chips and bites with ingredient lists you can read." },
-  { name: "The Protein Block",         category: "Pantry",         glyph: "Pb", image: "images/protein-block.jpg",    desc: "Our protein bar. 18–20 g protein. Choco Banana, Fudge Brownie, Pineapple Coconut." },
-  { name: "Protein powder",            category: "Supplements",    glyph: "Pr", image: "images/protein-powder.jpg",   desc: "Whey, isolate and plant options from brands that list what's inside." },
-  { name: "Creatine",                  category: "Supplements",    glyph: "Cr", image: "images/creatine.jpg",         desc: "Plain creatine monohydrate. The most studied supplement there is." },
-  { name: "Vitamins & minerals",       category: "Supplements",    glyph: "Vm", image: "images/vitamins.jpg",         desc: "Magnesium, vitamin D, zinc and the rest. Ask which ones you actually need." },
-  { name: "Collagen",                  category: "Supplements",    glyph: "Co", image: "images/collagen.jpg",         desc: "Hydrolyzed collagen peptides, 450 g, unflavored. Dissolves in coffee." },
-  { name: "Probiotics",                category: "Supplements",    glyph: "Bi", image: "images/probiotics.jpg",       desc: "Strain-labeled probiotics, like NOW BerryDophilus: 10 strains, chewable." },
-  { name: "Psyllium husk & fiber",     category: "Supplements",    glyph: "Fi", image: "images/psyllium.jpg",         desc: "Nilaya psyllium husk, 250 g. Most people don't get enough fiber — this is the easy fix." },
-  { name: "Natural body care",         category: "Body Care",      glyph: "Bc", image: "images/body-care.jpg",        desc: "Soaps, shampoos and oils without the chemistry set." },
+  { name: "Seasonal fruit & veg",      category: "Food", sub: "Fruit & veg",          glyph: "Fv", image: "images/produce.jpg",          desc: "Whatever is good this week. Ask what came in." },
+  { name: "Grams liquid egg white",    category: "Food", sub: "Meat, fish & dairy",          glyph: "Ew", image: "images/liquid-egg-white.jpg", desc: "Our own. 100% egg white, 500 ml — about 16 eggs' worth. Nothing added." },
+  { name: "Free-range organic eggs",   category: "Food", sub: "Meat, fish & dairy",          glyph: "Eg", image: "images/eggs.jpg",             desc: "Free-range and organic. The yolks give it away." },
+  { name: "Fermented foods",           category: "Food", sub: "Pantry",          glyph: "Fm", image: "images/fermented.jpg",        desc: "Vegan kimchi and sauerkraut, red and white. Lacto-fermented, not vinegar pickles." },
+  { name: "Grass-fed meat & wild fish",category: "Food", sub: "Meat, fish & dairy", glyph: "Bf", image: "images/meat-fish-freezer.jpg", desc: "Grass-fed cuts and wild-caught seafood, frozen. Ask what's in this week." },
+  { name: "Olive oil & cooking oils",  category: "Food", sub: "Pantry",         glyph: "Oo", image: "images/olive-oil.jpg",        desc: "Cold-pressed extra virgin olive oil and the oils worth cooking with." },
+  { name: "Bulk nuts, seeds & grains", category: "Food", sub: "Nuts, seeds & spreads",         glyph: "Ns", image: "images/bulk-nuts-seeds.jpg",  desc: "Scoop what you need. Almonds, walnuts, chia, flax, oats and more." },
+  { name: "Snacks & pantry",           category: "Food", sub: "Snacks & chips",         glyph: "Sn", image: "images/snacks.jpg",           desc: "Crackers, chips and bites with ingredient lists you can read." },
+  { name: "The Protein Block",         category: "Food", sub: "Sweets & treats",         glyph: "Pb", image: "images/protein-block.jpg",    desc: "Our protein bar. 18–20 g protein. Choco Banana, Fudge Brownie, Pineapple Coconut." },
+  { name: "Protein powder",            category: "Supplements", sub: "Protein",    glyph: "Pr", image: "images/protein-powder.jpg",   desc: "Whey, isolate and plant options from brands that list what's inside." },
+  { name: "Creatine",                  category: "Supplements", sub: "Creatine",    glyph: "Cr", image: "images/creatine.jpg",         desc: "Plain creatine monohydrate. The most studied supplement there is." },
+  { name: "Vitamins & minerals",       category: "Supplements", sub: "Vitamins & wellness",    glyph: "Vm", image: "images/vitamins.jpg",         desc: "Magnesium, vitamin D, zinc and the rest. Ask which ones you actually need." },
+  { name: "Collagen",                  category: "Supplements", sub: "Vitamins & wellness",    glyph: "Co", image: "images/collagen.jpg",         desc: "Hydrolyzed collagen peptides, 450 g, unflavored. Dissolves in coffee." },
+  { name: "Probiotics",                category: "Supplements", sub: "Superfoods & herbs",    glyph: "Bi", image: "images/probiotics.jpg",       desc: "Strain-labeled probiotics, like NOW BerryDophilus: 10 strains, chewable." },
+  { name: "Psyllium husk & fiber",     category: "Supplements", sub: "Superfoods & herbs",    glyph: "Fi", image: "images/psyllium.jpg",         desc: "Nilaya psyllium husk, 250 g. Most people don't get enough fiber — this is the easy fix." },
+  { name: "Natural body care",         category: "Body Care", sub: "Body care",      glyph: "Bc", image: "images/body-care.jpg",        desc: "Soaps, shampoos and oils without the chemistry set." },
 ];
 
 /* ============================================================
@@ -73,9 +82,29 @@ function renderFilters() {
   });
 }
 
+const shopLink = (cat, sub) =>
+  "/shop/?cat=" + encodeURIComponent(cat) + (sub ? "&sub=" + encodeURIComponent(sub) : "");
+
+// Under the chips: the chosen category's subcategories, each opening that part of the shop.
+function renderSublinks(cat) {
+  const el = document.getElementById("sublinks");
+  if (cat === "All") {
+    el.innerHTML = `<a class="sublink sublink-all" href="/shop/">Shop all products &rarr;</a>`;
+    return;
+  }
+  el.innerHTML =
+    (SUBCATEGORIES[cat] || []).map((s) => `<a class="sublink" href="${shopLink(cat, s)}">${s}</a>`).join("") +
+    `<a class="sublink sublink-all" href="${shopLink(cat)}">All ${cat} &rarr;</a>`;
+}
+
 function renderProducts(cat = "All") {
+  renderSublinks(cat);
   const grid = document.getElementById("product-grid");
   const list = cat === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.category === cat);
+  if (!list.length) {
+    grid.innerHTML = `<p class="grid-empty">Our full ${cat} range is in the shop. <a href="${shopLink(cat)}">Browse ${cat} &rarr;</a></p>`;
+    return;
+  }
   grid.innerHTML = list
     .map((p, i) => {
       const dark = i % 4 === 1 || i % 4 === 2 ? " card-dark" : ""; // checkerboard
@@ -86,7 +115,7 @@ function renderProducts(cat = "All") {
       <article class="card${dark}">
         <div class="card-media">${media}</div>
         <div class="card-body">
-          <p class="card-cat">${p.category}</p>
+          <p class="card-cat">${p.sub || p.category}</p>
           <h3>${p.name}</h3>
           <p class="card-desc">${p.desc}</p>
           <a class="card-cta js-wa" href="#" data-msg="Hi Grams, I'm interested in: ${p.name}. Is it in stock and how much is it?">Ask on WhatsApp &rarr;</a>

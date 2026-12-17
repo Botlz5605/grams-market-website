@@ -120,6 +120,16 @@ h3 { font-size: 1.15rem; line-height: 1.15; }
   background: transparent; color: var(--brown); border: 1.5px solid var(--brown);
 }
 .chip.is-active { background: var(--brown); color: var(--cream); }
+.sublinks { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 28px; }
+.sublink {
+  font-size: 0.85rem; text-decoration: none; color: var(--brown);
+  padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(91, 72, 54, 0.35);
+}
+.sublink:hover { background: var(--cream-2); }
+.sublink-all { border-color: var(--gold); background: var(--gold); font-weight: 500; }
+.sublink-all:hover { background: var(--gold); filter: brightness(0.95); }
+.grid-empty { grid-column: 1 / -1; padding: 24px 0; }
+.grid-empty a { color: var(--brown); font-weight: 500; }
 
 /* ---------- Product grid ---------- */
 .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
@@ -223,6 +233,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-
   body { font-size: 16px; }
   .wrap { padding: 0 16px; }
   .filters { margin-left: -16px; margin-right: -16px; padding: 2px 16px; }
+  .sublinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 2px 16px; }
+  .sublinks::-webkit-scrollbar { display: none; }
+  .sublink { flex: none; }
   .hero-ctas .btn { width: 100%; }
   .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
   .card-glyph { font-size: 5.2rem; }

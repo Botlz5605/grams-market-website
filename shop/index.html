@@ -245,6 +245,7 @@
     products.forEach(function (p) { byId[p.id] = p; p._s = (p.name + ' ' + p.cat + ' ' + p.id).toLowerCase(); });
     Object.keys(basket).forEach(function (id) { if (!byId[id] || !(basket[id] > 0)) delete basket[id]; });
     save();
+    if (state.sub && !products.some(function (p) { return p.cat === state.cat && p.sub === state.sub; })) state.sub = '';
     renderTabs();
     renderSubtabs();
     renderGrid();
@@ -404,6 +405,15 @@
     if (!Object.keys(basket).length) { e.preventDefault(); return; }
     updateSend();
   });
+
+  // Links like /shop/?cat=Food&sub=Fruit%20%26%20veg open that category and subcategory.
+  try {
+    var params = new URLSearchParams(location.search);
+    if (CATS.indexOf(params.get('cat')) > 0) {
+      state.cat = params.get('cat');
+      state.sub = params.get('sub') || '';
+    }
+  } catch (e) {}
 
   $('resultLine').textContent = 'Loading products…';
   var done = false;
